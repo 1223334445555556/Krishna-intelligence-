@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Krishi Intelligence | Farm operations dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="/"><span class="brand-mark">K</span><span>krishi<span class="brand-light"> intelligence</span></span></a>
+    <div class="side-label">WORKSPACE</div>
+    <a class="nav-item active" href="/"><span>◫</span> Overview</a>
+    <a class="nav-item" href="#records"><span>▤</span> Farm records</a>
+    <a class="nav-item" href="#analytics"><span>⌁</span> Analytics</a>
+    <div class="side-label side-bottom">PROJECT</div>
+    <div class="sidebar-note"><span class="pulse"></span> Local development<br><small>Decision-support prototype</small></div>
+    <div class="sidebar-footer">BUILT FOR BETTER FARMING<br><b>Version 1.0.0</b></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div><div class="eyebrow">AGRICULTURE • DATA • DECISIONS</div><h1>Farm overview</h1></div><div class="top-right"><span class="status-dot"></span><span>System online</span><div class="avatar">KI</div></div></header>
+    <section class="welcome">
+      <div><div class="welcome-kicker">YOUR FARM, AT A GLANCE</div><h2>Turn farm records into<br><em>clearer decisions.</em></h2><p>A simple workspace to track farms, understand costs and review seasonal performance.</p></div>
+      <div class="welcome-art"><div class="sun"></div><div class="hill hill-one"></div><div class="hill hill-two"></div><div class="field-lines"></div><span class="art-tag">GROW WITH INSIGHT ↗</span></div>
+    </section>
+    <section class="stats-grid">
+      <article class="stat-card"><div class="stat-top"><span>REGISTERED FARMS</span><span class="stat-icon">⌂</span></div><div class="stat-value" id="totalFarms" th:text="${summary.totalFarms}">0</div><div class="stat-foot">Farm records in your workspace</div></article>
+      <article class="stat-card"><div class="stat-top"><span>LAND TRACKED</span><span class="stat-icon">▧</span></div><div class="stat-value"><span id="totalAcres" th:text="${summary.totalAcres}">0</span><small> acres</small></div><div class="stat-foot">Combined registered land</div></article>
+      <article class="stat-card"><div class="stat-top"><span>ESTIMATED REVENUE</span><span class="stat-icon">↗</span></div><div class="stat-value money">₹<span id="totalRevenue" th:text="${summary.estimatedRevenue}">0</span></div><div class="stat-foot">Based on entered estimates</div></article>
+      <article class="stat-card"><div class="stat-top"><span>ESTIMATED PROFIT</span><span class="stat-icon">⌁</span></div><div class="stat-value money">₹<span id="totalProfit" th:text="${summary.estimatedProfit}">0</span></div><div class="stat-foot">Revenue minus recorded costs</div></article>
+    </section>
+    <section class="content-grid" id="analytics">
+      <article class="panel chart-panel"><div class="panel-heading"><div><div class="eyebrow">FINANCIAL SNAPSHOT</div><h3>Cost vs. revenue</h3></div><span class="pill">ALL RECORDS</span></div><div class="chart-wrap"><canvas id="financeChart"></canvas></div><div class="chart-legend"><span><i class="legend-cost"></i> Estimated cost</span><span><i class="legend-revenue"></i> Estimated revenue</span></div></article>
+      <article class="panel insight-panel"><div class="eyebrow">PROJECT NOTE</div><h3>Better records.<br><em>Better questions.</em></h3><p>This prototype summarizes the information entered by the user. It does not independently measure soil, predict yields or provide agronomic prescriptions.</p><div class="insight-rule"></div><div class="insight-bottom"><span class="insight-symbol">✳</span><span>Data quality is the first step<br>towards useful intelligence.</span></div></article>
+    </section>
+    <section class="panel records-panel" id="records">
+      <div class="panel-heading"><div><div class="eyebrow">FARM DIRECTORY</div><h3>Recent farm records</h3></div><button class="primary-btn" id="openModal">＋ Add farm record</button></div>
+      <div class="table-wrap"><table><thead><tr><th>FARMER</th><th>VILLAGE</th><th>CROP</th><th>LAND</th><th>EST. PROFIT</th><th></th></tr></thead><tbody id="recordsBody">
+        <tr th:each="r : ${records}"><td class="farmer-cell"><span class="farmer-avatar" th:text="${#strings.substring(r.farmerName,0,1)}">F</span><span th:text="${r.farmerName}">Farmer</span></td><td th:text="${r.village}">Village</td><td><span class="crop-tag" th:text="${r.crop}">Crop</span></td><td th:text="${r.landAcres} + ' ac'">0 ac</td><td class="profit-cell" th:text="'₹' + ${r.estimatedRevenue.subtract(r.estimatedCost)}">₹0</td><td><button class="delete-btn" th:attr="data-id=${r.id}" title="Delete record">×</button></td></tr>
+        <tr th:if="${#lists.isEmpty(records)}" class="empty-row"><td colspan="6">No records yet. Add your first farm record to get started.</td></tr>
+      </tbody></table></div>
+    </section>
+    <footer>KRISHI INTELLIGENCE <span>•</span> A student-built agricultural software prototype</footer>
+  </main>
+</div>
+<div class="modal-backdrop" id="modalBackdrop">
+  <section class="modal">
+    <div class="modal-head"><div><div class="eyebrow">NEW ENTRY</div><h3>Add farm record</h3></div><button class="close-btn" id="closeModal">×</button></div>
+    <form id="farmForm">
+      <div class="form-grid">
+        <label>Farmer name<input name="farmerName" required maxlength="100" placeholder="e.g. Asha Devi"></label>
+        <label>Village<input name="village" required maxlength="100" placeholder="Village / town"></label>
+        <label>Crop<input name="crop" required maxlength="80" placeholder="e.g. Wheat"></label>
+        <label>Land (acres)<input name="landAcres" type="number" min="0.01" step="0.01" required placeholder="e.g. 2.5"></label>
+        <label>Estimated cost (₹)<input name="estimatedCost" type="number" min="0" step="0.01" value="0"></label>
+        <label>Estimated revenue (₹)<input name="estimatedRevenue" type="number" min="0" step="0.01" value="0"></label>
+        <label class="full-field">Sowing date<input name="sowingDate" type="date"></label>
+        <label class="full-field">Notes<textarea name="notes" rows="3" maxlength="500" placeholder="Optional observations"></textarea></label>
+      </div>
+      <div class="form-error" id="formError"></div><div class="modal-actions"><button type="button" class="secondary-btn" id="cancelModal">Cancel</button><button class="primary-btn" type="submit">Save farm record ↗</button></div>
+    </form>
+  </section>
+</div>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+<script src="/js/app.js"></script>
+</body></html>
